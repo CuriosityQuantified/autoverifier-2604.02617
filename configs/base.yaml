@@ -1,0 +1,98 @@
+# AutoVerifier Configuration
+# All parameters classified as [SPECIFIED], [PARTIALLY_SPECIFIED], [UNSPECIFIED], or [ASSUMPTION]
+
+# LLM Configuration
+llm:
+  model: "gpt-4o"  # [UNSPECIFIED] Paper says "LLM-based" but doesn't specify model
+  temperature: 0.0  # [ASSUMPTION] Verification should be deterministic
+  max_tokens: 2048  # [UNSPECIFIED] Not specified in paper
+  api_key: null  # Set via OPENAI_API_KEY env var
+
+# Claim Extraction
+claim_extraction:
+  batch_size: 32  # [UNSPECIFIED] Not specified
+  max_claims_per_document: 100  # [UNSPECIFIED] Safety limit
+  few_shot_examples: 3  # [UNSPECIFIED] Paper doesn't specify
+  use_cot: true  # [ASSUMPTION] Implied by "structured reasoning"
+
+# Knowledge Graph
+knowledge_graph:
+  similarity_threshold: 0.85  # [UNSPECIFIED] Entity matching threshold
+  max_hops: 3  # [ASSUMPTION] For claim relationship traversal
+  node_types:  # [SPECIFIED] §2.2 Core entity types
+    - "Subject"
+    - "Predicate"
+    - "Object"
+    - "Document"
+    - "Author"
+    - "Claim"
+
+# Corpus Ingestion (Layer 1)
+corpus_ingestion:
+  source_quality_weight: 0.3  # [UNSPECIFIED] Bias-aware scoring parameter
+  max_sources: 50  # [UNSPECIFIED] Safety limit
+  recency_days: 365  # [UNSPECIFIED] For temporal relevance
+  min_source_confidence: 0.5  # [UNSPECIFIED] Quality threshold
+
+# Entity & Claim Extraction (Layer 2)
+entity_extraction:
+  provenance_levels:  # [SPECIFIED] §2.2 "5-Tier Hierarchy"
+    - "Experimental Data"
+    - "Simulation Result"
+    - "Theoretical Estimate"
+    - "Citation of Another Work"
+    - "Author Assertion"
+  entity_confidence_threshold: 0.7  # [UNSPECIFIED]
+
+# Intra-Document Verification (Layer 3)
+intra_doc_verify:
+  nli_confidence_threshold: 0.8  # [ASSUMPTION] High confidence for scientific claims
+  max_contradictions_to_report: 10  # [UNSPECIFIED]
+  consistency_check_depth: 2  # [ASSUMPTION] Hierarchical claim levels
+
+# Cross-Source Verification (Layer 4)
+cross_source_verify:
+  contradiction_window: 5  # [ASSUMPTION] Sources to compare
+  citation_distortion_threshold: 0.6  # [UNSPECIFIED]
+  triangulation_min_sources: 3  # [ASSUMPTION] For robust verification
+  nli_labels:  # [SPECIFIED] §2.3, §2.4 "NLI-style reasoning"
+    - "Supports"
+    - "Contradicts"
+    - "Neutral"
+
+# External Signal Corroboration (Layer 5)
+external_signals:
+  enabled_sources:  # [PARTIALLY_SPECIFIED] §2.5 "financial, commercial, strategic"
+    - "news"
+    - "patents"
+    - "financial"
+  news_api_key: null  # Set via NEWS_API_KEY env var
+  recency_days: 365  # [UNSPECIFIED]
+  signal_weight: 0.2  # [UNSPECIFIED] Weight in final score
+
+# Hypothesis Matrix (Layer 6)
+hypothesis_matrix:
+  confidence_threshold: 0.7  # [UNSPECIFIED]
+  maturity_levels:  # [ASSUMPTION] Based on paper's "maturity ratings"
+    - "Hypothetical"
+    - "Experimental"
+    - "Validated"
+    - "Mature"
+  verdict_categories:  # [ASSUMPTION] Based on case study results
+    - "Verified"
+    - "Likely True"
+    - "Uncertain"
+    - "Likely Hallucination"
+    - "Contradicted"
+
+# Embeddings
+embeddings:
+  model: "sentence-transformers/all-MiniLM-L6-v2"  # [UNSPECIFIED] Not specified
+  batch_size: 64  # [UNSPECIFIED]
+  device: "cpu"  # [UNSPECIFIED] Options: cpu, cuda, mps
+
+# Output
+output:
+  save_intermediate: true  # [UNSPECIFIED]
+  output_dir: "./outputs"  # [UNSPECIFIED]
+  log_level: "INFO"  # [UNSPECIFIED]
