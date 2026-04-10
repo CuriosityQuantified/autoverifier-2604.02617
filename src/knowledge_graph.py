@@ -7,7 +7,8 @@ import networkx as nx
 from typing import List, Dict, Set, Tuple, Optional, Any
 from dataclasses import dataclass, field
 
-from .claim_extraction import ClaimTriple, ExtractedEntity
+from .claim_extraction import ClaimTriple
+from .entity_extraction import Entity as ExtractedEntity
 
 
 @dataclass
@@ -157,5 +158,4 @@ class KnowledgeGraphBuilder:
 # Import at bottom to avoid circular imports
 from typing import TYPE_CHECKING
 if TYPE_CHECKING:
-    from .corpus_ingestion import Corpus
-, 
+    from .corpus_ingestion import Corpus 
